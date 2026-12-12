@@ -14,6 +14,7 @@ class PushBody(BaseModel):
     reel_no: str = Field(min_length=1, max_length=40)
     hex_body: str = Field(default="", max_length=800)
     note: str = Field(default="", max_length=200)
+    revises_ticket_id: int = Field(default=0, ge=0)
 
 
 class DecodeBody(BaseModel):

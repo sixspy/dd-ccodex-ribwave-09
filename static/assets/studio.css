@@ -78,6 +78,94 @@ textarea { min-height: 96px; resize: vertical; }
 .brand span { color: var(--muted); font-size: 12px; }
 .who { color: var(--muted); }
 
+.loginbar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--line);
+  background: #241f1b;
+  color: var(--muted);
+  font-size: 13px;
+  overflow: hidden;
+}
+.loginbar .tag {
+  color: var(--teal);
+  letter-spacing: 0.12em;
+  font-size: 12px;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 1px 8px;
+  white-space: nowrap;
+}
+.loginbar .chip {
+  color: var(--teal);
+  border-radius: 999px;
+  padding: 1px 8px;
+  background: #3a332d;
+  font-style: normal;
+  font-size: 12px;
+}
+.loginbar-note {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.lamp-row { display: flex; align-items: center; gap: 10px; }
+.lamp {
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 2px 10px;
+  font-size: 13px;
+}
+.lamp.on { background: var(--ok); color: #16311f; }
+.lamp.off { background: var(--coral); color: #2b150f; }
+.lamp-tip { color: var(--muted); font-size: 12px; }
+.sub.bad { color: var(--coral); }
+.revise-note {
+  margin: 2px 0 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #2b150f;
+  color: var(--coral);
+  font-size: 13px;
+  line-height: 1.5;
+}
+.revise-note .link, .link {
+  background: none;
+  border: 0;
+  padding: 0 0 0 6px;
+  color: var(--teal);
+  text-decoration: underline;
+}
+.rev-badge {
+  justify-self: start;
+  font-size: 12px;
+  color: var(--teal);
+  border: 1px dashed var(--teal);
+  border-radius: 999px;
+  padding: 1px 8px;
+}
+.slot-card.revised { border-color: var(--teal); }
+.freq i.out { background: var(--coral); color: #2b150f; font-weight: 700; }
+.freq i.ctrl { background: transparent; border: 1px dashed var(--line); color: var(--muted); }
+.ledger-alarm {
+  grid-column: 1 / -1;
+  margin: 4px 0;
+  padding: 8px 10px;
+  border-radius: 10px;
+  background: #2b150f;
+  color: var(--coral);
+  font-weight: 700;
+  font-size: 13px;
+}
+.scrap-card .draft { color: var(--muted); font-size: 12px; }
+.revise-btn { margin-top: 4px; padding: 4px 10px; font-size: 12px; justify-self: start; }
+.meta.rev { color: var(--teal); }
+
 .strip {
   display: flex;
   gap: 8px;
@@ -240,7 +328,7 @@ textarea { min-height: 96px; resize: vertical; }
 }
 
 
-.desk-tri { grid-template-rows: 64px 1fr !important; }
+.desk-tri { grid-template-rows: 64px 52px 1fr !important; }
 .desk-tri .stage.tri {
   display: grid;
   grid-template-columns: 260px minmax(0, 1.2fr) 320px;

@@ -15,7 +15,7 @@ UECP 外壳对不上、又正好是分组长度时，再退回四块解析。
 
 from __future__ import annotations
 
-from ribwave.domain.af_codes import describe
+from ribwave.domain.af_codes import BAND_HIGH, BAND_LOW, describe
 from ribwave.domain.charset import text_from_word, word_from_text
 from ribwave.domain.clock_group import clock_words, read_clock
 from ribwave.domain.crc16 import RdsCheckword
@@ -185,9 +185,15 @@ class GroupCodec:
                 left = (group.blocks[2] >> 8) & 0xFF
                 right = group.blocks[2] & 0xFF
                 af = [describe(left), describe(right)]
-                for item in af:
-                    if not item["legal"]:
-                        reasons.append(Reason("AF_RANGE", f"交替频率码 {item['code']} 不在调频带规则内"))
+                reasons.extend(_af_reasons(af))
+
+        # 14A 邻台组变体 4：块 D 的两个字节同样是交替频率码。此前这条支路
+        # 完全没有频段校验，越界野频点会带着可播灯直奔正式播出册。
+        if group.group_type == 14 and group.version == "A" and (group.aux & 0x0F) == 4:
+            left = (group.blocks[3] >> 8) & 0xFF
+            right = group.blocks[3] & 0xFF
+            af = [describe(left), describe(right)]
+            reasons.extend(_af_reasons(af))
 
         radio = read_radiotext(group)
         if radio is not None and not radio["clean"]:
@@ -298,6 +304,29 @@ class GroupCodec:
             reports=tuple(reports),
             uecp=uecp,
         )
+
+
+def _inside_licensed_band(item: dict) -> bool:
+    """真频点必须落在 87.6–107.9 的核定波段内。控制码（填充/条数头/中波）不折兆赫，放行。"""
+    mhz = item.get("mhz")
+    if mhz is None:
+        return True
+    return BAND_LOW - 0.001 <= float(mhz) <= BAND_HIGH + 0.001
+
+
+def _band_reason(code: int) -> Reason:
+    return Reason("AF_RANGE", f"交替频率码 {code} 折出的频点不在核定波段 {BAND_LOW}–{BAND_HIGH} MHz")
+
+
+def _af_reasons(af: list[dict]) -> list[Reason]:
+    """交替频率字节域的频段校验。0A 块 C 与 14A 变体 4 块 D 共用这一道口径。"""
+    reasons: list[Reason] = []
+    for item in af:
+        if not item["legal"]:
+            reasons.append(Reason("AF_RANGE", f"交替频率码 {item['code']} 不在调频带规则内"))
+        elif not _inside_licensed_band(item):
+            reasons.append(_band_reason(int(item["code"])))
+    return reasons
 
 
 def _dedup(reasons: list[Reason]) -> list[Reason]:

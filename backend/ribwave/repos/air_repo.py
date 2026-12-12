@@ -12,8 +12,9 @@ class AirRepo:
             """
             INSERT INTO on_air_slots(
                 reel_id, pi_hex, group_code, group_type, version, pty, pty_name, tp, ta, music,
-                segment_addr, segment_text, af_codes, af_text, encoder_lane, crc_mode, aired_at
-            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                segment_addr, segment_text, af_codes, af_text, encoder_lane, crc_mode, aired_at,
+                revision_tag
+            ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """,
             (
                 int(fields["reel_id"]),
@@ -33,6 +34,7 @@ class AirRepo:
                 fields["encoder_lane"],
                 fields["crc_mode"],
                 fields["aired_at"],
+                str(fields.get("revision_tag", "")),
             ),
         )
         row = con.one("SELECT * FROM on_air_slots WHERE id = ?", (int(cur.lastrowid),))

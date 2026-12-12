@@ -15,6 +15,7 @@ createApp({
     const power = ref([]);
     const preview = ref(null);
     const selectedId = ref(0);
+    const reviseOf = ref(0);
     const form = ref({ reel_no: "JW-LIVE-01", hex_body: "", note: "" });
 
     function authHeaders() {
@@ -102,6 +103,21 @@ createApp({
       }
     }
 
+    function revise(ticket) {
+      reviseOf.value = ticket.id;
+      form.value = {
+        reel_no: (ticket.reel_no || "RW") + "-REV",
+        hex_body: ticket.hex_body,
+        note: "纠偏修订：" + (ticket.reason_text || "越界频点"),
+      };
+      preview.value = null;
+      err.value = "";
+    }
+
+    function cancelRevise() {
+      reviseOf.value = 0;
+    }
+
     async function decode() {
       err.value = "";
       busy.value = true;
@@ -118,11 +134,14 @@ createApp({
       err.value = "";
       busy.value = true;
       try {
+        const body = { ...form.value };
+        if (reviseOf.value) body.revises_ticket_id = reviseOf.value;
         const result = await api("/api/studio/push", {
           method: "POST",
-          body: JSON.stringify(form.value),
+          body: JSON.stringify(body),
         });
         preview.value = result.preview;
+        reviseOf.value = 0;
         await refresh();
         const found = reels.value.find((row) => row.reel_no === form.value.reel_no);
         if (found) selectedId.value = found.id;
@@ -145,7 +164,7 @@ createApp({
 
     return {
       token, user, badge, pin, err, busy, reels, onAir, scrap, power,
-      preview, selectedId, form, doLogin, logout, pick, decode, push,
+      preview, selectedId, reviseOf, form, doLogin, logout, pick, revise, cancelRevise, decode, push,
     };
   },
   template: `
@@ -174,18 +193,31 @@ createApp({
           <button class="ghost" type="button" @click="logout">交班</button>
         </div>
       </header>
+      <nav class="loginbar">
+        <span class="tag">登录条</span>
+        <span class="who">{{ user.badge }} · {{ user.display_name }}</span>
+        <span class="chip">{{ user.desk }}</span>
+        <span class="loginbar-note">正式播出册 / 带轴时间线 / 组块作曲 / 废组匣，四面板同屏核对；超执照野载波频率固定走乙路径：废组匣草稿留证 → 纠偏修订后才进正式册。</span>
+      </nav>
       <main class="stage tri">
         <reel-lane :reels="reels" :selected-id="selectedId" @pick="pick"></reel-lane>
         <block-deck
-          heading="组块作曲台"
+          heading="组块作曲"
           :form="form"
           :preview="preview"
           :busy="busy"
+          :revising-id="reviseOf"
           :show-blocks="true"
           @decode="decode"
           @push="push"
+          @cancel-revise="cancelRevise"
         ></block-deck>
-        <meter-rail :power="power" :on-air="onAir" :scrap="scrap"></meter-rail>
+        <meter-rail
+          :power="power"
+          :on-air="onAir"
+          :scrap="scrap"
+          @revise="revise"
+        ></meter-rail>
       </main>
     </div>
   `,

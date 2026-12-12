@@ -66,10 +66,16 @@ class PreviewGroup:
         af_rows = list(reading["af"])
         if method == "B":
             af_rows = [item for item in af_rows if item.get("kind") != "header"]
+        af_oob = [
+            int(item["code"])
+            for item in af_rows
+            if not item.get("legal", False) or item.get("in_band") is False
+        ]
         payload = _blank(reasons, normalized=normalized, uecp=group.uecp, parsed=True)
         payload.update(
             {
                 "airable": not reasons,
+                "af_oob": af_oob,
                 "crc_mode": group.crc_mode,
                 "crc_label": CRC_LABEL.get(group.crc_mode, group.crc_mode),
                 "pi_hex": group.pi_hex,
@@ -104,6 +110,7 @@ def _blank(reasons: list[Reason], normalized: str = "", uecp: dict | None = None
     return {
         "parsed": parsed,
         "airable": False,
+        "af_oob": [],
         "reasons": [reason.as_dict() for reason in reasons],
         "normalized": normalized,
         "crc_mode": "",

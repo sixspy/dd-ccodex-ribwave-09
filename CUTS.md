@@ -4,6 +4,8 @@
 
 这些模块没有接进推进。分组预览现在会拦住校验失败、组型偏移错位、未进目录的节目识别、越界交替频率，以及高过执照的功率针。下面写的是还没打开的潜伏故障。
 
+切口 9 已修复（ribwave-09）：0A 块 C 与 14A 变体 4 块 D 两个交替频率字节域共用同一道频段校验，越界频点可播灯熄灭、正式册零增，原始字节留证在废组匣独立草稿版本并永久冻结，纠偏修订重过全量解码后才按新版本入册。
+
 | # | 切口 | 模块 | 现状 |
 | --- | --- | --- | --- |
 | 1 | 块CRC失败仍入轨 | `rds/cuts/cut_01_block_crc.py` | 未接线 |
@@ -14,7 +16,7 @@
 | 6 | TMC事件体畸形 | `rds/cuts/cut_06_tmc_body.py` | 未接线 |
 | 7 | 双编码器争用 | `rds/cuts/cut_07_encoder_lane.py` | 未接线 |
 | 8 | 节目名半截 | `rds/cuts/cut_08_ps_half.py` | 未接线 |
-| 9 | 交替频率越界 | `rds/cuts/cut_09_af_range.py` | 未接线 |
+| 9 | 交替频率越界 | `rds/cuts/cut_09_af_range.py` | 已修复（乙路径） |
 | 10 | 版本戳未登记 | `rds/cuts/cut_10_version_stamp.py` | 未接线 |
 | 11 | 组序超窗 | `rds/cuts/cut_11_seq_window.py` | 未接线 |
 | 12 | 双通路争用 | `rds/cuts/cut_12_path_contest.py` | 未接线 |

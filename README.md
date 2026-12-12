@@ -14,7 +14,18 @@ docker compose up -d --build
 浏览器打开 http://127.0.0.1:15219  
 工号 `rib01`，口令 `rib01`
 
-台面六页：登录、RDS组投喂、分组预览、正式播出册、废组匣、发射功率板。
+台面四面板同屏：登录条、带轴时间线、组块作曲、正式播出册、废组匣、发射功率针。
+
+## 超执照野载波频率（ribwave-09）
+
+交替频率字节域有两处：`0A` 组块 C 与 `14A` 邻台组变体 4 块 D。两处共用同一道频段校验，码折出的频点必须落在核定波段 87.6–107.9 MHz。越界时：
+
+- 可播灯熄灭，`POST /api/studio/push` 不写正式播出册（净增 0）；
+- 固定走乙路径落库：原始编码字节留证在废组匣的独立草稿版本（`draft_version`），标 `frozen=1`，原版永久冻结；
+- 值机纠偏出核定波段内的频点后，以 `revises_ticket_id` 指向原退票派生修订版本；修订须重过全量解码，合格才按新版本正式入册，原票登记 `revised_by_reel_id` / `revision_count`，原始字节一字不改；
+- 同一张退票只允许一路修订认领，并发第二路返回 409，避免双影入轨。
+
+落库策略写死在 `usecases/submit_reel.py` 的 `OOB_AF_POLICY`，甲路径（硬拒不存坏字节）不提供请求开关，杜绝前后不一。
 
 本机不打包镜像时：
 
@@ -31,8 +42,8 @@ uvicorn ribwave.app:app --host 127.0.0.1 --port 15211
 - `POST /api/studio/login` 工号和口令
 - `GET /api/studio/me`
 - `GET /api/studio/reels`
-- `POST /api/studio/push` 带号、十六进制、备注
-- `POST /api/studio/decode`
+- `POST /api/studio/push` 带号、十六进制、备注；可选 `revises_ticket_id` 派生越界纠偏修订
+- `POST /api/studio/decode` 预览，返回 `airable` / `af_oob`
 - `GET /api/studio/on-air`
 - `GET /api/studio/scrap`
 - `GET /api/studio/power`

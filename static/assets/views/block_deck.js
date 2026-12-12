@@ -7,8 +7,9 @@ window.BlockDeck = {
     showPush: { type: Boolean, default: true },
     showDecode: { type: Boolean, default: true },
     showBlocks: { type: Boolean, default: true },
+    revisingId: { type: Number, default: 0 },
   },
-  emits: ["decode", "push"],
+  emits: ["decode", "push", "cancel-revise"],
   computed: {
     blocks() {
       return (this.preview && this.preview.blocks) || [];
@@ -17,6 +18,12 @@ window.BlockDeck = {
       const rows = (this.preview && this.preview.af) || [];
       if (!rows.length) return "这组没有交替频率";
       return rows.map((item) => item.label).join("  ");
+    },
+    airable() {
+      return Boolean(this.preview && this.preview.airable);
+    },
+    afOutOfBand() {
+      return (this.preview && this.preview.af_oob) || [];
     },
   },
   methods: {
@@ -40,12 +47,22 @@ window.BlockDeck = {
         <textarea v-model="form.hex_body" spellcheck="false" placeholder="四块信息字，或带校验字的 28 位"></textarea>
         <label>备注</label>
         <input v-model="form.note" maxlength="200" />
+        <p class="revise-note" v-if="revisingId">
+          正在为废组票 {{ revisingId }} 派生纠偏修订：改成核定波段内的频点后送入，须重过全量解码才按新版本播出。
+          <button class="link" type="button" @click="$emit('cancel-revise')">取消修订</button>
+        </p>
         <div class="row">
           <button v-if="showDecode" class="ghost" type="button" :disabled="busy" @click="$emit('decode')">先预览</button>
-          <button v-if="showPush" class="primary" type="button" :disabled="busy" @click="$emit('push')">送入播出</button>
+          <button v-if="showPush" class="primary" type="button" :disabled="busy" @click="$emit('push')">
+            {{ revisingId ? '送出修订版' : '送入播出' }}
+          </button>
         </div>
       </div>
       <div class="summary" v-if="preview">
+        <div class="lamp-row">
+          <span class="lamp" :class="airable ? 'on' : 'off'">{{ airable ? '可播灯 · 亮' : '可播灯 · 灭' }}</span>
+          <span class="lamp-tip">{{ airable ? '频段校验面通过' : '频段/校验面未通过，禁入正式册' }}</span>
+        </div>
         <div>
           <b>{{ preview.group_code || '未解出' }}</b>
           <span v-if="preview.pi_hex"> · {{ preview.pi_hex }} {{ preview.call_name }}</span>
@@ -57,7 +74,8 @@ window.BlockDeck = {
           <span v-if="preview.clock && preview.clock.iso"> · {{ preview.clock.iso }}</span>
           <span v-if="preview.radiotext && preview.radiotext.text"> · 文本 {{ preview.radiotext.text }}</span>
         </div>
-        <div class="sub">{{ afText }}</div>
+        <div class="sub" :class="{ bad: afOutOfBand.length }">{{ afText }}</div>
+        <div class="sub bad" v-if="afOutOfBand.length">越界交替频率码 {{ afOutOfBand.join(' / ') }}，超出核定波段 87.6–107.9 MHz</div>
         <ul class="reasons" v-if="preview.reasons && preview.reasons.length">
           <li v-for="(reason, index) in preview.reasons" :key="index">{{ reason.text }}</li>
         </ul>

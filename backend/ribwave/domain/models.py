@@ -102,6 +102,7 @@ class AirSlot:
     encoder_lane: str
     crc_mode: str
     aired_at: str
+    revision_tag: str = ""
     call_name: str = ""
     site_code: str = ""
     ps_assembled: str = ""
@@ -129,6 +130,7 @@ class AirSlot:
             encoder_lane=str(row["encoder_lane"]),
             crc_mode=str(row["crc_mode"]),
             aired_at=str(row["aired_at"]),
+            revision_tag=str(row.get("revision_tag", "")),
             call_name=str(row.get("call_name", "")),
             site_code=str(row.get("site_code", "")),
             ps_assembled=str(row.get("ps_assembled", "")),
@@ -156,6 +158,7 @@ class AirSlot:
             "encoder_lane": self.encoder_lane,
             "crc_mode": self.crc_mode,
             "aired_at": self.aired_at,
+            "revision_tag": self.revision_tag,
             "call_name": self.call_name,
             "site_code": self.site_code,
             "ps_assembled": self.ps_assembled,
@@ -173,6 +176,11 @@ class ScrapTicket:
     pi_hex: str
     hex_body: str
     piled_at: str
+    draft_version: str = ""
+    frozen: bool = True
+    revised_by_reel_id: int = 0
+    revised_at: str = ""
+    revision_count: int = 0
     reel_no: str = ""
 
     @classmethod
@@ -185,6 +193,11 @@ class ScrapTicket:
             pi_hex=str(row["pi_hex"]),
             hex_body=str(row["hex_body"]),
             piled_at=str(row["piled_at"]),
+            draft_version=str(row.get("draft_version", "")),
+            frozen=bool(int(row.get("frozen", 1))),
+            revised_by_reel_id=int(row.get("revised_by_reel_id", 0) or 0),
+            revised_at=str(row.get("revised_at", "")),
+            revision_count=int(row.get("revision_count", 0) or 0),
             reel_no=str(row.get("reel_no", "")),
         )
 
@@ -197,6 +210,11 @@ class ScrapTicket:
             "pi_hex": self.pi_hex,
             "hex_body": self.hex_body,
             "piled_at": self.piled_at,
+            "draft_version": self.draft_version,
+            "frozen": self.frozen,
+            "revised_by_reel_id": self.revised_by_reel_id,
+            "revised_at": self.revised_at,
+            "revision_count": self.revision_count,
             "reel_no": self.reel_no,
         }
 

@@ -47,7 +47,9 @@ CREATE TABLE IF NOT EXISTS incoming_reels (
     verdict TEXT NOT NULL,
     pi_hex TEXT NOT NULL,
     group_label TEXT NOT NULL,
-    ps_text TEXT NOT NULL
+    ps_text TEXT NOT NULL,
+    revision_of_ticket_id INTEGER NOT NULL DEFAULT 0,
+    revision_tag TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS on_air_slots (
@@ -69,6 +71,7 @@ CREATE TABLE IF NOT EXISTS on_air_slots (
     encoder_lane TEXT NOT NULL,
     crc_mode TEXT NOT NULL,
     aired_at TEXT NOT NULL,
+    revision_tag TEXT NOT NULL DEFAULT '',
     FOREIGN KEY (reel_id) REFERENCES incoming_reels(id)
 );
 
@@ -80,6 +83,11 @@ CREATE TABLE IF NOT EXISTS reject_pile (
     pi_hex TEXT NOT NULL,
     hex_body TEXT NOT NULL,
     piled_at TEXT NOT NULL,
+    draft_version TEXT NOT NULL DEFAULT '',
+    frozen INTEGER NOT NULL DEFAULT 1,
+    revised_by_reel_id INTEGER NOT NULL DEFAULT 0,
+    revised_at TEXT NOT NULL DEFAULT '',
+    revision_count INTEGER NOT NULL DEFAULT 0,
     FOREIGN KEY (reel_id) REFERENCES incoming_reels(id)
 );
 
@@ -101,6 +109,25 @@ CREATE INDEX IF NOT EXISTS ix_session_exp ON session_tokens(expires_at);
 CREATE INDEX IF NOT EXISTS ix_power_site ON tx_power(site_code, sampled_at);
 """
 
+# 旧库补列。CREATE TABLE IF NOT EXISTS 不会给已存在的表加字段，
+# 所以草稿版本/冻结/修订链路这些后加的列要单独补一次。
+MIGRATIONS = {
+    "incoming_reels": {
+        "revision_of_ticket_id": "INTEGER NOT NULL DEFAULT 0",
+        "revision_tag": "TEXT NOT NULL DEFAULT ''",
+    },
+    "on_air_slots": {
+        "revision_tag": "TEXT NOT NULL DEFAULT ''",
+    },
+    "reject_pile": {
+        "draft_version": "TEXT NOT NULL DEFAULT ''",
+        "frozen": "INTEGER NOT NULL DEFAULT 1",
+        "revised_by_reel_id": "INTEGER NOT NULL DEFAULT 0",
+        "revised_at": "TEXT NOT NULL DEFAULT ''",
+        "revision_count": "INTEGER NOT NULL DEFAULT 0",
+    },
+}
+
 
 def row_dict(row: sqlite3.Row | None) -> dict | None:
     if row is None:
@@ -115,11 +142,22 @@ class DeskConnection:
 
     def __enter__(self) -> DeskConnection:
         self.path.parent.mkdir(parents=True, exist_ok=True)
-        self._con = sqlite3.connect(self.path)
+        self._con = sqlite3.connect(self.path, timeout=30.0)
         self._con.row_factory = sqlite3.Row
         self._con.execute("PRAGMA foreign_keys = ON")
+        self._con.execute("PRAGMA busy_timeout = 30000")
         self._con.executescript(SCHEMA)
+        self._migrate()
         return self
+
+    def _migrate(self) -> None:
+        for table, columns in MIGRATIONS.items():
+            present = {row["name"] for row in self.all(f"PRAGMA table_info({table})")}
+            if not present:
+                continue
+            for name, decl in columns.items():
+                if name not in present:
+                    self._con.execute(f"ALTER TABLE {table} ADD COLUMN {name} {decl}")
 
     def __exit__(self, exc_type, exc, tb) -> bool:
         if self._con is None:

@@ -51,7 +51,13 @@ def build_router(settings: Settings):
     @router.post("/api/studio/push")
     def studio_push(body: PushBody, staff: dict = Depends(require_staff)) -> dict:
         try:
-            return submit.push(staff["badge"], body.reel_no, body.hex_body, body.note)
+            return submit.push(
+                staff["badge"],
+                body.reel_no,
+                body.hex_body,
+                body.note,
+                revises_ticket_id=body.revises_ticket_id,
+            )
         except DeskFault as exc:
             raise HTTPException(exc.status, exc.text) from exc
 

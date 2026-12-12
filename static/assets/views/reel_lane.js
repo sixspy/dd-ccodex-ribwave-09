@@ -19,7 +19,7 @@ window.ReelLane = {
     <aside class="lane">
       <header class="lane-head">
         <p class="eyebrow">带轴</p>
-        <h2>入台时间线</h2>
+        <h2>带轴时间线</h2>
       </header>
       <div class="lane-scroll">
         <button
@@ -33,6 +33,7 @@ window.ReelLane = {
           <strong>{{ row.reel_no }}</strong>
           <em class="chip" :class="row.verdict === 'aired' ? 'good' : 'bad'">{{ label(row.verdict) }}</em>
           <span class="meta">{{ row.pi_hex || '----' }} · {{ row.group_label || '未解' }} · {{ row.badge }}</span>
+          <span class="meta rev" v-if="row.revision_of_ticket_id">纠偏修订 {{ row.revision_tag }} · 顶替废组票 {{ row.revision_of_ticket_id }}</span>
           <span class="ps">{{ row.ps_text || row.note || '没有备注' }}</span>
         </button>
         <p v-if="!reels.length" class="empty">这班还没有带轴</p>

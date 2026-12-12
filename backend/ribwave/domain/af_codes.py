@@ -70,7 +70,14 @@ def describe(code: int) -> dict:
         return {"code": code, "legal": False, "mhz": None, "kind": "bad", "label": "无效码"}
     mhz = to_mhz(code)
     if mhz is not None:
-        return {"code": code, "legal": True, "mhz": mhz, "kind": "fm", "label": f"{mhz:.1f} MHz"}
+        return {
+            "code": code,
+            "legal": True,
+            "mhz": mhz,
+            "in_band": BAND_LOW - 0.001 <= mhz <= BAND_HIGH + 0.001,
+            "kind": "fm",
+            "label": f"{mhz:.1f} MHz",
+        }
     if code == 0:
         return {"code": code, "legal": True, "mhz": None, "kind": "blank", "label": "空码"}
     if code == FILLER:
